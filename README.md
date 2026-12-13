@@ -1,14 +1,14 @@
-# SFM — Synced File Manager
+# FSM — File Set Manager
 
-SFM captures selected files in a filesystem vault and installs every vault payload on another machine. It preserves permissions, symlinks, and empty directories, with ordered selection rules and direct source-to-destination comparisons. It supports macOS and Linux.
+FSM captures selected files in a filesystem vault and installs every vault payload on another machine. It preserves permissions, symlinks, and empty directories, with ordered selection rules and direct source-to-destination comparisons. It supports macOS and Linux.
 
 [Project history](HISTORY.md).
 
 ## Quick start
 
-Install Go 1.27.1, then run `make build`. The executable is `bin/sfm`.
+Install Go 1.27.1, then run `make build`. The executable is `bin/fsm`.
 
-Create `~/.config/sfm/config.toml` using [the example](examples/config.toml). Use `sfm snapshot --dry --diff` to preview a capture with content differences, then `sfm snapshot` to apply it. On another machine, `sfm install --dry --diff` previews installation; `sfm install` creates missing files and asks before replacing existing differences. Use `sfm install --force` to apply without asking.
+Create `~/.config/fsm/config.toml` using [the example](examples/config.toml). Use `fsm snapshot --dry --diff` to preview a capture with content differences, then `fsm snapshot` to apply it. On another machine, `fsm install --dry --diff` previews installation; `fsm install` creates missing files and asks before replacing existing differences. Use `fsm install --force` to apply without asking.
 
 ```toml
 vault = "~/file-vault"
@@ -30,7 +30,7 @@ patterns = [
 | `verify` | Check vault structure and supported filesystem types without inspecting installed files or capture selection. |
 | `track PATH` | Add a literal selection and capture that subtree transactionally. Directory exclusions remain effective. |
 | `forget PATH` | Remove scoped literal selections, add an exclusion when needed, and remove selected payloads in that subtree. Excluded payloads and their containing directories remain, as do installed files. |
-| `where` | Print the absolute vault path backing the current folder, so it can be consumed as `cd "$(sfm where)"`. The folder must be selected by the rules; otherwise it errors. |
+| `where` | Print the absolute vault path backing the current folder, so it can be consumed as `cd "$(fsm where)"`. The folder must be selected by the rules; otherwise it errors. |
 | `log [N]` | git plugin: list recent commits touching any file in the current folder; an optional `N` caps the count (default 20). |
 | `diff [A] [B]` | git plugin: compare the current folder between refs (`0` working tree, `1` HEAD, `2` HEAD~1, `N` HEAD~(N-1), or a commit SHA); `B` defaults to `0`, so a bare `diff` compares HEAD to the working tree. |
 | `show REF` | git plugin: show one commit narrowed to the current folder — its header plus the diff of files inside it, or a note when the commit does not change the folder. `REF` accepts a commit SHA, a ref name, or a token (`1` HEAD, `2` HEAD~1, `N` HEAD~(N-1)). |
@@ -38,7 +38,7 @@ patterns = [
 
 `--diff` shows changes from current destination content to desired content, with three context lines and binary summaries. New files show their entire text as added lines; deleted vault files show removed lines. Operations, permission changes, and link changes are printed without `--diff`. Colors are automatic on terminals and redirected output stays plain. Use `--color=always` (or `--color`) to force Git-style colors, `--color=never` to disable them, or `--color=auto` for the default. Color options require `--diff`.
 
-Installation collects every answer before applying one transaction. Answers are case-insensitive; invalid input repeats the question, and EOF or input errors abort all planned writes. Declined replacements remain unchanged. SFM rechecks sources, destinations, configuration, and the vault inventory before applying, so edits made during questions abort the operation.
+Installation collects every answer before applying one transaction. Answers are case-insensitive; invalid input repeats the question, and EOF or input errors abort all planned writes. Declined replacements remain unchanged. FSM rechecks sources, destinations, configuration, and the vault inventory before applying, so edits made during questions abort the operation.
 
 Use `--config FILE` anywhere to select configuration. `--help` and `--version` work without configuration. Exit codes are 0 for successful operations and previews, 1 for verification findings, and 2 for errors.
 
@@ -46,7 +46,7 @@ The standalone content-preview `diff` command and `--json` preview are removed; 
 
 ## Plugins
 
-Plugins add opt-in commands without changing core behavior. The bundled `git` plugin adds `log`, `diff`, `show`, and `full`. `log`, `diff`, and `show` scope git to the current folder inside the vault; `full` shows a whole commit. Enable it with `[plugins] git = true` in the configuration or `SFM_PLUGIN_GIT=1` in the environment. `log`, `diff`, and `show` require the vault to be inside a git repository and the current folder to be selected by the rules; `full` only requires the vault to be inside a git repository. Otherwise they report an error and exit 2. The core SFM package stays git-independent, and the plugin only reads git history without mutating the vault.
+Plugins add opt-in commands without changing core behavior. The bundled `git` plugin adds `log`, `diff`, `show`, and `full`. `log`, `diff`, and `show` scope git to the current folder inside the vault; `full` shows a whole commit. Enable it with `[plugins] git = true` in the configuration or `FSM_PLUGIN_GIT=1` in the environment. `log`, `diff`, and `show` require the vault to be inside a git repository and the current folder to be selected by the rules; `full` only requires the vault to be inside a git repository. Otherwise they report an error and exit 2. The core FSM package stays git-independent, and the plugin only reads git history without mutating the vault.
 
 ## Selection and safety
 
@@ -58,13 +58,13 @@ Actual filesystem contents, permissions, and link targets are authoritative. The
 
 Snapshot preserves unselected payloads, missing source roots, and directories containing retained children. Forget uses the selection rules in effect before its edit and preserves excluded descendants. Those retained payloads remain installable because installation ignores capture selection.
 
-SFM rejects unsafe ancestors, traversal, vault self-selection, special file types, and file-type conflicts. It copies links without following them. Mutations prevalidate and freeze payloads, use atomic file replacement, and roll back filesystem changes on errors. Dry runs and verify write nothing. Selected content is shown only with explicit `--diff`, which adds output and does not prevent writes; combine it with `--dry` to preview.
+FSM rejects unsafe ancestors, traversal, vault self-selection, special file types, and file-type conflicts. It copies links without following them. Mutations prevalidate and freeze payloads, use atomic file replacement, and roll back filesystem changes on errors. Dry runs and verify write nothing. Selected content is shown only with explicit `--diff`, which adds output and does not prevent writes; combine it with `--dry` to preview.
 
 Each operation compares the current source and destination directly. Snapshot and track treat selected local content as authoritative, including when vault payloads were changed externally. Installation considers only current vault payloads and leaves installed paths absent from the vault untouched.
 
 ## Configuration and locking
 
-Configuration defaults to `$XDG_CONFIG_HOME/sfm/config.toml`, or `~/.config/sfm/config.toml`. `vault` is required; `[targets].patterns` is an array of strings; `[plugins]` optionally enables plugins such as `git`. Unknown configuration fields fail. Tracking edits preserve TOML comments and surrounding source formatting, and follow a configuration symlink to its real file.
+Configuration defaults to `$XDG_CONFIG_HOME/fsm/config.toml`, or `~/.config/fsm/config.toml`. `vault` is required; `[targets].patterns` is an array of strings; `[plugins]` optionally enables plugins such as `git`. Unknown configuration fields fail. Tracking edits preserve TOML comments and surrounding source formatting, and follow a configuration symlink to its real file.
 
 The mutation lock is stored at `$XDG_STATE_HOME/sfm/<vault-id>/lock`, or `~/.local/state/sfm/<vault-id>/lock`. The vault ID is the full lowercase SHA-256 of its canonical absolute path, without a trailing separator. Keep the lock directory owner-private. Concurrent mutations for the same vault are rejected; dry runs and verify create no lock files.
 
@@ -78,4 +78,8 @@ Run `make check` for check-only pre-commit lint hooks, module consistency, race 
 
 Use `make release:fix` to increment the highest version's PATCH, or `make release:feat` to increment MINOR and reset PATCH. Both commands fetch tags from `origin`, tag the current commit, and push the new tag. If the commit already has a tag matching `v*.*.*`, they succeed without creating or pushing a tag. See [release instructions](CONTRIBUTING.md#releases).
 
-SFM is licensed under [MIT](LICENSE).
+FSM is licensed under [MIT](LICENSE).
+
+## Migrating from SFM
+
+Move the configuration from `~/.config/sfm/config.toml` to `~/.config/fsm/config.toml` (or the equivalent under `$XDG_CONFIG_HOME`), update scripts to invoke `fsm`, and rename `SFM_PLUGIN_GIT` to `FSM_PLUGIN_GIT`. Vault payloads need no conversion for this rename. The mutation lock retains its `sfm` state directory so old and new writers exclude each other; keep the same state home for both.

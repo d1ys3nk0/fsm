@@ -1,6 +1,6 @@
-// Package gitext provides an opt-in SFM plugin that adds git-powered log,
+// Package gitext provides an opt-in FSM plugin that adds git-powered log,
 // diff, show and full commands. log, diff and show scope git to the current
-// directory; full shows a whole commit. The core SFM package remains
+// directory; full shows a whole commit. The core FSM package remains
 // git-independent; this package is the only place that shells out to git via
 // os/exec, and it never mutates the vault.
 package gitext
@@ -16,26 +16,26 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/d1ys3nk0/sfm/internal/sfm"
+	"github.com/d1ys3nk0/fsm/internal/fsm"
 )
 
 func init() {
-	sfm.RegisterPlugin(&gitPlugin{})
+	fsm.RegisterPlugin(&gitPlugin{})
 }
 
 type gitPlugin struct{}
 
 func (p *gitPlugin) Name() string { return "git" }
 
-func (p *gitPlugin) Enabled(c *sfm.Config) bool {
+func (p *gitPlugin) Enabled(c *fsm.Config) bool {
 	if c.Plugins.Git {
 		return true
 	}
-	return os.Getenv("SFM_PLUGIN_GIT") == "1"
+	return os.Getenv("FSM_PLUGIN_GIT") == "1"
 }
 
-func (p *gitPlugin) Commands() []sfm.Command {
-	return []sfm.Command{
+func (p *gitPlugin) Commands() []fsm.Command {
+	return []fsm.Command{
 		{Name: "log", MinArgs: 0, MaxArgs: 1, Run: p.log},
 		{Name: "diff", MinArgs: 0, MaxArgs: 2, Run: p.diff},
 		{Name: "show", MinArgs: 1, MaxArgs: 1, Run: p.show},
@@ -45,7 +45,7 @@ func (p *gitPlugin) Commands() []sfm.Command {
 
 // log lists recent commits that touch any file inside the current
 // directory. An optional argument limits the number of commits shown.
-func (p *gitPlugin) log(ctx sfm.PluginContext) (int, error) {
+func (p *gitPlugin) log(ctx fsm.PluginContext) (int, error) {
 	repoRoot, gitPath, e := resolveScope(ctx)
 	if e != nil {
 		return 2, e
@@ -76,7 +76,7 @@ func (p *gitPlugin) log(ctx sfm.PluginContext) (int, error) {
 // tree, 1 is HEAD, 2 is HEAD~1, N is HEAD~(N-1), or any commit SHA or ref name.
 // The second argument defaults to 0; with no arguments A defaults to 1, so a
 // bare diff shows the latest commit against the working tree.
-func (p *gitPlugin) diff(ctx sfm.PluginContext) (int, error) {
+func (p *gitPlugin) diff(ctx fsm.PluginContext) (int, error) {
 	repoRoot, gitPath, e := resolveScope(ctx)
 	if e != nil {
 		return 2, e
@@ -111,7 +111,7 @@ func (p *gitPlugin) diff(ctx sfm.PluginContext) (int, error) {
 // working-tree token 0 is rejected because a commit diff needs a commit. When
 // the commit does not change the folder, a note says so instead of staying
 // silent.
-func (p *gitPlugin) show(ctx sfm.PluginContext) (int, error) {
+func (p *gitPlugin) show(ctx fsm.PluginContext) (int, error) {
 	repoRoot, gitPath, e := resolveScope(ctx)
 	if e != nil {
 		return 2, e
@@ -135,7 +135,7 @@ func (p *gitPlugin) show(ctx sfm.PluginContext) (int, error) {
 // full displays a single commit in full, without narrowing to the current
 // directory. Only the vault must be inside a git repository; the current
 // folder does not need to be tracked.
-func (p *gitPlugin) full(ctx sfm.PluginContext) (int, error) {
+func (p *gitPlugin) full(ctx fsm.PluginContext) (int, error) {
 	repoRoot, e := gitRepoRoot(ctx.Config.Vault)
 	if e != nil {
 		return 2, e
@@ -151,8 +151,8 @@ func (p *gitPlugin) full(ctx sfm.PluginContext) (int, error) {
 }
 
 // resolveScope maps the current working directory to a git-repo-relative path
-// scoped to the SFM vault, verifying the folder is tracked.
-func resolveScope(ctx sfm.PluginContext) (repoRoot, gitPath string, e error) {
+// scoped to the FSM vault, verifying the folder is tracked.
+func resolveScope(ctx fsm.PluginContext) (repoRoot, gitPath string, e error) {
 	cwd, e := os.Getwd()
 	if e != nil {
 		return "", "", e
@@ -165,7 +165,7 @@ func resolveScope(ctx sfm.PluginContext) (repoRoot, gitPath string, e error) {
 		return "", "", e
 	}
 	if !tracked {
-		return "", "", fmt.Errorf("folder is not tracked by SFM: %s", cwd)
+		return "", "", fmt.Errorf("folder is not tracked by FSM: %s", cwd)
 	}
 	vaultRel, e := ctx.Config.MapToVault(cwd)
 	if e != nil {

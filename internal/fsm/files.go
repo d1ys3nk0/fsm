@@ -1,4 +1,4 @@
-package sfm
+package fsm
 
 import (
 	"crypto/sha256"
@@ -70,7 +70,7 @@ func atomic(path string, b []byte, mode uint32) error {
 	if e := os.MkdirAll(filepath.Dir(path), 0700); e != nil {
 		return e
 	}
-	f, e := os.CreateTemp(filepath.Dir(path), ".sfm-*")
+	f, e := os.CreateTemp(filepath.Dir(path), ".fsm-*")
 	if e != nil {
 		return e
 	}
@@ -142,7 +142,7 @@ func lock(dir string) (func(), error) {
 	}
 	if e = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); e != nil {
 		f.Close()
-		return nil, fmt.Errorf("another SFM operation is running")
+		return nil, fmt.Errorf("another FSM operation is running")
 	}
 	return func() { _ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN); _ = f.Close() }, nil
 }
@@ -277,7 +277,7 @@ func writeAction(a action) error {
 		if e := os.MkdirAll(filepath.Dir(a.path), 0700); e != nil {
 			return e
 		}
-		f, e := os.CreateTemp(filepath.Dir(a.path), ".sfm-link-*")
+		f, e := os.CreateTemp(filepath.Dir(a.path), ".fsm-link-*")
 		if e != nil {
 			return e
 		}

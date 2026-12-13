@@ -1,4 +1,4 @@
-module github.com/d1ys3nk0/sfm
+module github.com/d1ys3nk0/fsm
 
 go 1.27.1
 

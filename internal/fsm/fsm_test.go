@@ -1,11 +1,14 @@
-package sfm
+package fsm
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -519,4 +522,34 @@ func TestWhereUntrackedFolder(t *testing.T) {
 	if o != "" {
 		t.Fatalf("where wrote output on error: %q", o)
 	}
+}
+
+func TestFSMIdentity(t *testing.T) {
+	var out, errOut bytes.Buffer
+	if code := Run([]string{"--help"}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "FSM — File Set Manager") || !strings.Contains(out.String(), "Usage: fsm ") {
+		t.Fatalf("help: code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+	}
+	out.Reset()
+	if code := Run([]string{"--version"}, &out, &errOut); code != 0 || !strings.HasPrefix(out.String(), "fsm ") {
+		t.Fatalf("version: code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+	}
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path, err := resolveConfigFile("")
+	if err != nil || path != filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "fsm", "config.toml") {
+		t.Fatalf("config path=%q err=%v", path, err)
+	}
+}
+
+func TestLegacyWriterLockExcludesFSM(t *testing.T) {
+	f := setup(t)
+	sum := sha256.Sum256([]byte(f.vault))
+	oldDir := filepath.Join(f.state, "sfm", fmt.Sprintf("%x", sum))
+	must(t, os.MkdirAll(oldDir, 0700))
+	file, err := os.OpenFile(filepath.Join(oldDir, "lock"), os.O_CREATE|os.O_RDWR, 0600)
+	must(t, err)
+	defer file.Close()
+	must(t, syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB))
+	defer syscall.Flock(int(file.Fd()), syscall.LOCK_UN)
+	c, o, e := f.run("snapshot")
+	requireCode(t, 2, c, o, e)
 }

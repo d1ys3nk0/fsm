@@ -11,7 +11,7 @@ check: lint-chk
 build:
 	@revision=$$(git rev-parse --verify HEAD 2>/dev/null || echo unknown); \
 		test -z "$$(git status --porcelain --untracked-files=all)" || revision="$$revision-dirty"; \
-		go build -trimpath -ldflags "-X main.version=dev -X main.commit=$$revision" -o bin/sfm ./cmd/sfm
+		go build -trimpath -ldflags "-X main.version=dev -X main.commit=$$revision" -o bin/fsm ./cmd/fsm
 
 release\:fix release\:feat:
 	@set -eu; \

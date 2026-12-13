@@ -1,4 +1,4 @@
-package sfm
+package fsm
 
 import (
 	"fmt"
@@ -6,9 +6,9 @@ import (
 	"strings"
 )
 
-// Plugin extends SFM with additional commands. Plugins are opt-in: a plugin's
+// Plugin extends FSM with additional commands. Plugins are opt-in: a plugin's
 // commands are reachable only when Enabled reports true for the active
-// configuration. The core SFM package never imports a plugin; plugin packages
+// configuration. The core FSM package never imports a plugin; plugin packages
 // register themselves through RegisterPlugin and are wired in by main.
 type Plugin interface {
 	// Name identifies the plugin in error messages and activation hints.
@@ -72,7 +72,7 @@ func runPluginCommand(cmd string, args []string, configPath string, out io.Write
 		return 2, e
 	}
 	if !p.Enabled(c) {
-		return 2, fmt.Errorf("command %q requires the %q plugin; enable it with [plugins] %s = true in the config or set SFM_PLUGIN_%s=1",
+		return 2, fmt.Errorf("command %q requires the %q plugin; enable it with [plugins] %s = true in the config or set FSM_PLUGIN_%s=1",
 			cmd, p.Name(), p.Name(), strings.ToUpper(p.Name()))
 	}
 	if len(args) < pc.MinArgs || pc.MaxArgs >= 0 && len(args) > pc.MaxArgs {

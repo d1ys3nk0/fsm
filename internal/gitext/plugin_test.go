@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/d1ys3nk0/sfm/internal/sfm"
+	"github.com/d1ys3nk0/fsm/internal/fsm"
 )
 
 func TestResolveRef(t *testing.T) {
@@ -114,7 +114,7 @@ func (f gitFixture) headSHA() string {
 func (f gitFixture) run(args ...string) (int, string, string) {
 	f.t.Helper()
 	var out, errOut strings.Builder
-	code := sfm.Run(append([]string{"--config", f.config}, args...), &out, &errOut)
+	code := fsm.Run(append([]string{"--config", f.config}, args...), &out, &errOut)
 	return code, out.String(), errOut.String()
 }
 
@@ -336,7 +336,7 @@ func TestNonGitVaultErrors(t *testing.T) {
 
 func TestPluginDisabledHints(t *testing.T) {
 	f := setupGit(t, true)
-	t.Setenv("SFM_PLUGIN_GIT", "0")
+	t.Setenv("FSM_PLUGIN_GIT", "0")
 	f.write(f.config, "vault = "+jsonQuote(f.vault)+"\n\n[targets]\npatterns = [\"~/.agents/skills/\"]\n")
 	agents := filepath.Join(f.home, ".agents")
 	mustT(t, os.MkdirAll(agents, 0700))

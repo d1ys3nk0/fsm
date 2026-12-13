@@ -25,7 +25,7 @@ jobs:
       - name: Cross-build supported platforms
         run: |
           for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
-            GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go build -trimpath -o /tmp/sfm-${target%/*}-${target#*/} ./cmd/sfm
+            GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go build -trimpath -o /tmp/fsm-${target%/*}-${target#*/} ./cmd/fsm
           done
   secrets:
     runs-on: ubuntu-latest
@@ -83,10 +83,10 @@ jobs:
           host_binary = None
           for archive in archives:
               target = next((t for t in targets if archive.name.endswith(f"_{t}.tar.gz")), None)
-              if target is None or target in found or not archive.name.startswith("sfm_"):
+              if target is None or target in found or not archive.name.startswith("fsm_"):
                   raise ValueError(f"Unexpected archive: {archive.name}")
               found.add(target)
-              version = archive.name[len("sfm_"):-len(f"_{target}.tar.gz")]
+              version = archive.name[len("fsm_"):-len(f"_{target}.tar.gz")]
               if not version:
                   raise ValueError("Missing archive version")
               versions.add(version)
@@ -94,24 +94,24 @@ jobs:
                   raise ValueError(f"Checksum mismatch: {archive.name}")
               with tarfile.open(archive, "r:gz") as contents:
                   members = contents.getmembers()
-                  if len(members) != 3 or {m.name for m in members} != {"sfm", "README.md", "LICENSE"}:
+                  if len(members) != 3 or {m.name for m in members} != {"fsm", "README.md", "LICENSE"}:
                       raise ValueError(f"Unexpected archive contents: {archive.name}")
                   if not all(m.isfile() and m.size > 0 for m in members):
                       raise ValueError(f"Expected nonempty regular files: {archive.name}")
-                  executable = contents.getmember("sfm")
+                  executable = contents.getmember("fsm")
                   if not executable.mode & 0o111:
-                      raise ValueError(f"Nonexecutable sfm: {archive.name}")
+                      raise ValueError(f"Nonexecutable fsm: {archive.name}")
                   if target == "linux_amd64":
                       host_binary = contents.extractfile(executable).read()
           if found != targets or len(versions) != 1:
               raise ValueError("Archive platforms or versions disagree")
           commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           with tempfile.TemporaryDirectory() as directory:
-              binary = Path(directory) / "sfm"
+              binary = Path(directory) / "fsm"
               binary.write_bytes(host_binary)
               binary.chmod(0o755)
               output = subprocess.check_output([str(binary), "--version"], text=True).strip()
-              expected = f"sfm {versions.pop()} ({commit})"
+              expected = f"fsm {versions.pop()} ({commit})"
               if output != expected:
                   raise ValueError(f"Unexpected version metadata: {output}")
           print("Verified all four archives, SHA-256 checksums, and executable version/commit")

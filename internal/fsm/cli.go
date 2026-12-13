@@ -1,4 +1,4 @@
-package sfm
+package fsm
 
 import (
 	"fmt"
@@ -11,8 +11,8 @@ import (
 var Version = "dev"
 var Commit = "unknown"
 
-const usage = `SFM — Synced File Manager
-Usage: sfm [--config FILE] COMMAND [OPTIONS]
+const usage = `FSM — File Set Manager
+Usage: fsm [--config FILE] COMMAND [OPTIONS]
 Commands:
   snapshot [--dry] [--diff]   Copy selected files into the vault
   install [--dry] [--diff] [--force]
@@ -28,14 +28,14 @@ Commands:
 Options: --dry previews without writing; --diff adds content differences
          --force installs without asking; cannot combine --dry and --force
 Diff colors (with --diff): auto (default), always, never; --color means always
-Plugins: git adds log/diff/show/full; enable with [plugins] git = true or SFM_PLUGIN_GIT=1
+Plugins: git adds log/diff/show/full; enable with [plugins] git = true or FSM_PLUGIN_GIT=1
 Global options: --config FILE, --help, --version
 `
 
 func Run(args []string, out, errOut io.Writer) int {
 	code, e := runWithInput(args, os.Stdin, out)
 	if e != nil {
-		fmt.Fprintln(errOut, "sfm: "+e.Error())
+		fmt.Fprintln(errOut, "fsm: "+e.Error())
 		return 2
 	}
 	return code
@@ -55,7 +55,7 @@ func resolveConfigFile(config string) (string, error) {
 		}
 		base = filepath.Join(h, ".config")
 	}
-	return filepath.Join(base, "sfm/config.toml"), nil
+	return filepath.Join(base, "fsm/config.toml"), nil
 }
 func runWithInput(args []string, in io.Reader, out io.Writer) (int, error) {
 	config := ""
@@ -70,7 +70,7 @@ func runWithInput(args []string, in io.Reader, out io.Writer) (int, error) {
 			fmt.Fprint(out, usage)
 			return 0, nil
 		case "--version":
-			fmt.Fprintf(out, "sfm %s (%s)\n", Version, Commit)
+			fmt.Fprintf(out, "fsm %s (%s)\n", Version, Commit)
 			return 0, nil
 		case "--config":
 			i++
@@ -312,7 +312,7 @@ func (c *Config) targetPath(value string) (string, error) {
 // wherePath prints the absolute vault path backing the current directory. The
 // folder must be selected by the configuration; otherwise it reports an error.
 // Only the path is written so callers can consume it with command substitution,
-// for example cd "$(sfm where)".
+// for example cd "$(fsm where)".
 func wherePath(c *Config, out io.Writer) (int, error) {
 	cwd, e := os.Getwd()
 	if e != nil {
@@ -326,7 +326,7 @@ func wherePath(c *Config, out io.Writer) (int, error) {
 		return 2, e
 	}
 	if !tracked {
-		return 2, fmt.Errorf("folder is not tracked by SFM: %s", cwd)
+		return 2, fmt.Errorf("folder is not tracked by FSM: %s", cwd)
 	}
 	fmt.Fprintln(out, c.vaultPath(c.name(cwd)))
 	return 0, nil

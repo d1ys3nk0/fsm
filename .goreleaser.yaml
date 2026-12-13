@@ -1,7 +1,7 @@
 version: 2
 builds:
-  - main: ./cmd/sfm
-    binary: sfm
+  - main: ./cmd/fsm
+    binary: fsm
     env: [CGO_ENABLED=0]
     goos: [darwin, linux]
     goarch: [amd64, arm64]
@@ -9,7 +9,7 @@ builds:
     ldflags:
       - '-s -w -X main.version={{.Version}} -X main.commit={{.Commit}}'
 archives:
-  - name_template: "sfm_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+  - name_template: "fsm_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     formats: [tar.gz]
     files: [LICENSE, README.md]
 checksum:

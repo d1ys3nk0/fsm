@@ -1,4 +1,4 @@
-package sfm
+package fsm
 
 import (
 	"crypto/sha256"
@@ -317,7 +317,7 @@ func (c *Config) MapToVault(sourcePath string) (string, error) {
 }
 
 // HasTrackedContent reports whether any selection rule captures content within
-// sourcePath. Plugins use it to reject folders SFM does not manage.
+// sourcePath. Plugins use it to reject folders FSM does not manage.
 func (c *Config) HasTrackedContent(sourcePath string) (bool, error) {
 	abs, e := filepath.Abs(sourcePath)
 	if e != nil {

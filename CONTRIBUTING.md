@@ -19,7 +19,7 @@ Both commands fetch tags from `origin`, select the highest canonical version num
 
 Tags must use `vMAJOR.MINOR.PATCH`, with numeric components, no leading zeros except zero itself, and no prerelease or build suffix. The Release workflow validates the tag, runs all Check jobs on the tagged revision (Linux/macOS checks, secret scanning, and snapshot packaging verification), and then publishes a GitHub Release using pinned GoReleaser v2.18.2. Packaging checks validate all four archives and SHA-256 checksums, then run the Linux AMD64 binary with `--version` to verify embedded version and commit metadata. Ordinary branch and pull-request checks continue independently.
 
-Each release contains `sfm_<version>_<os>_<arch>.tar.gz` for Darwin/Linux and ARM64/AMD64, with `sfm`, `README.md`, and `LICENSE` inside, plus `checksums.txt` with SHA-256 hashes. The binary reports its version and commit through `--version`. Mac provisioning can consume these public Darwin archives once the first release exists.
+Each release contains `fsm_<version>_<os>_<arch>.tar.gz` for Darwin/Linux and ARM64/AMD64, with `fsm`, `README.md`, and `LICENSE` inside, plus `checksums.txt` with SHA-256 hashes. The binary reports its version and commit through `--version`. Mac provisioning can consume these public Darwin archives once the first release exists.
 
 For a transient workflow failure, open the failed Release run in GitHub Actions and choose **Re-run failed jobs** (or **Re-run all jobs** to repeat validation). Keep the tag at the same revision. For source or workflow fixes, merge the correction and push a new version tag; do not move a published tag.
 

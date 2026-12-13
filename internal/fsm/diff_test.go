@@ -1,4 +1,4 @@
-package sfm
+package fsm
 
 import (
 	"bytes"
